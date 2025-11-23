@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
+  <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
+  <title>VeilHire · Private Hiring on Zama FHEVM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#0a0c0f; --ink:#e9eef6; --muted:#93a3bf; --line:#162235;
+      --panel:#0e1420; --panel2:#0b101a; --glass:rgba(255,255,255,.06);
+      --violet:#8b5cf6; --cyan:#06b6d4; --mint:#22c55e; --rose:#ef4444; --amber:#f59e0b;
+      --r:16px; --sh:0 28px 90px rgba(0,0,0,.5);
+      --sans:"Manrope", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --mono:"Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:
+      radial-gradient(1000px 800px at -10% -10%, rgba(139,92,246,.16), transparent 55%),
+      radial-gradient(900px 700px at 110% 0%, rgba(6,182,212,.12), transparent 55%),
+      linear-gradient(180deg,#090b0f,#090c12 60%,#0b0f15);
+      color:var(--ink);font-family:var(--sans)}
+
+    .root{display:grid;grid-template-columns:86px 1fr;grid-template-rows:auto 1fr 260px;min-height:100vh}
+    @media (max-width:1100px){.root{grid-template-columns:72px 1fr}}
+
+    .vnav{grid-row:1/4;grid-column:1/2;position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#0d1320,#0b1019);border-right:1px solid var(--line);display:grid;grid-template-rows:72px 1fr 72px}
+    .logo{display:grid;place-items:center;border-bottom:1px solid var(--line)}
+    .logo .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:900 13px var(--mono);color:#0a0a0f;background:conic-gradient(from 210deg,#a78bfa,#67e8f9,#fde68a,#86efac,#a78bfa)}
+    .stack{display:grid;gap:10px;align-content:start;padding:10px}
+    .navbtn{display:grid;place-items:center;height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1220;cursor:pointer}
+    .navbtn.active{outline:2px solid #334155; box-shadow:inset 0 0 0 1px #475569}
+    .foot{display:grid;place-items:center;border-top:1px solid var(--line)}
+
+    .top{grid-column:2/3;grid-row:1/2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(13,17,26,.65);backdrop-filter:blur(8px)}
+    .title{font-weight:800;letter-spacing:.2px}
+    .chips{display:flex;gap:8px;align-items:center}
+    .chip{border:1px solid var(--line);border-radius:999px;background:#0b121c;color:#cfe3ff;padding:8px 12px;font:800 12px var(--mono)}
+    .cta{appearance:none;border:1px solid var(--line);background:linear-gradient(180deg,#1b2340,#10182c);color:#f1f5fd;padding:10px 14px;border-radius:12px;font-weight:900;cursor:pointer}
+
+    .bench{grid-column:2/3;grid-row:2/3;padding:16px;display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:1fr 1fr;gap:16px}
+    @media (max-width:1200px){.bench{grid-template-columns:1fr;grid-template-rows:auto}}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column}
+    .card h3{margin:0 0 8px;font-size:16px}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    label{display:block;font:800 10px var(--sans);color:#bfd7ff;letter-spacing:.18em;text-transform:uppercase}
+    input{width:100%;padding:11px;border-radius:12px;border:1px solid #24324c;background:#0a0f1d;color:#e6efff;font-weight:800;outline:none}
+    input:focus{border-color:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.2)}
+    .btn{appearance:none;border:1px solid var(--line);background:linear-gradient(180deg,#171b2a,#0e1220);color:#f1f5fd;padding:11px 12px;border-radius:12px;font-weight:900;cursor:pointer}
+    .btn.violet{border-color:#4c3ead;background:linear-gradient(180deg,#4c3ead,#2e2a74)}
+    .btn.cyan{border-color:#0b3a46;background:linear-gradient(180deg,#0e4a56,#0a313a)}
+    .btn.mint{border-color:#0e3d2a;background:linear-gradient(180deg,#166534,#0a3523)}
+
+    .status{min-height:42px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:12px;padding:8px;background:#0b111c;font:800 12px var(--mono)}
+    .status.ok{color:var(--mint);border-color:#134e4a}
+    .status.err{color:#fca5a5;border-color:#4c1d1d}
+    .handle{background:#0a111a;border:1px dashed #273756;color:#d7e9ff;padding:10px;border-radius:12px;word-break:break-all;font:800 12px var(--mono)}
+
+    .dock{grid-column:1/3;grid-row:3/4;border-top:1px solid var(--line);background:linear-gradient(180deg,#0c111a,#0a0f16);display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+    @media (max-width:1100px){.dock{grid-template-columns:1fr}}
+    .pane{border:1px solid var(--line);border-radius:14px;background:#0a1018;padding:10px;display:grid;grid-template-rows:auto 1fr}
+    .pane h4{margin:0 0 6px}
+    .log{height:190px;overflow:auto;border:1px dashed var(--line);border-radius:12px;padding:8px;background:#0a0f18;font:700 12px var(--mono)}
+  </style>
+</head>
+<body>
+  <div class="root">
+    <aside class="vnav">
+      <div class="logo"><div class="mark">FHE</div></div>
+      <div class="stack">
+        <div id="nav-rules" class="navbtn active" title="Job Rules"></div>
+        <div id="nav-compose" class="navbtn" title="Apply"></div>
+        <div id="nav-outcome" class="navbtn" title="Outcome"></div>
+      </div>
+      <div class="foot"><div class="navbtn" id="nav-help" title="Help"></div></div>
+    </aside>
+
+    <header class="top">
+      <div class="title">
+        <div style="font-weight:800">VeilHire</div>
+        <div style="color:var(--muted);font-weight:600">Secret hiring · criteria match without reading resumes</div>
+      </div>
+      <div class="chips">
+        <span id="net" class="chip">Network: -</span>
+        <span id="addr" class="chip">-</span>
+        <button id="btnConnect" class="cta">Connect</button>
+      </div>
+    </header>
+
+    <main class="bench">
+      <section class="card" id="panel-rules">
+        <h3>Job Rules · Encrypt & Publish</h3>
+        <div class="grid2">
+          <div><label>Job ID</label><input id="jobId" type="number" min="1" placeholder="1001"/></div>
+          <div><label>Owner (read-only)</label><input id="jobOwner" type="text" disabled placeholder="-"/></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>minYears</label><input id="r0" type="number" min="0" max="65535" placeholder="3"/></div>
+          <div><label>maxGapMonths</label><input id="r1" type="number" min="0" max="65535" placeholder="12"/></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>minSkills</label><input id="r2" type="number" min="0" max="65535" placeholder="600"/></div>
+          <div><label>minEdu</label><input id="r3" type="number" min="0" max="65535" placeholder="2 (Bachelor)"/></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="btnSealRules" class="btn cyan">Seal Rules</button>
+          <button id="btnAuditRules" class="btn">Audit Handles</button>
+          <button id="btnPublicRules" class="btn">Make Public</button>
+        </div>
+        <div id="rulesStatus" class="status" style="margin-top:8px">-</div>
+        <div id="ruleHandles" class="handle" style="margin-top:8px">-</div>
+      </section>
+
+      <section class="card" id="panel-compose">
+        <h3>Compose Application · Encrypt</h3>
+        <div class="grid2">
+          <div><label>Job ID</label><input id="jobIdC" type="number" min="1" placeholder="1001"/></div>
+          <div><label>Application Salt</label><input id="salt" type="text" placeholder="auto if empty"/></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>yearsExperience</label><input id="m0" type="number" min="0" max="65535" placeholder="4"/></div>
+          <div><label>gapMonths</label><input id="m1" type="number" min="0" max="65535" placeholder="6"/></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>skillsScore</label><input id="m2" type="number" min="0" max="65535" placeholder="720"/></div>
+          <div><label>educationLevel</label><input id="m3" type="number" min="0" max="65535" placeholder="2 (Bachelor)"/></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="btnEncrypt" class="btn">Seal Input</button>
+          <button id="btnSubmit" class="btn violet">Submit Application</button>
+        </div>
+        <div id="candStatus" class="status" style="margin-top:8px">-</div>
+      </section>
+
+      <section class="card" id="panel-outcome">
+        <h3>Outcome · Reveal</h3>
+        <div class="grid2">
+          <div>
+            <label>Application ID</label>
+            <div id="applicationId" class="handle">-</div>
+          </div>
+          <div>
+            <label>Encrypted Verdict Handle</label>
+            <div id="verdictHandle" class="handle">-</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="btnReveal" class="btn mint">Reveal Outcome</button>
+        </div>
+      </section>
+
+      <section class="card" id="panel-lookup">
+        <h3>Employer Lookup · Fetch Handle</h3>
+        <div class="grid2">
+          <div><label>Application Salt</label><input id="saltEmployer" type="text" placeholder="candidate shares this"/></div>
+          <div style="display:flex;align-items:flex-end;justify-content:flex-end"><button id="btnLookupVerdict" class="btn">Fetch Handle</button></div>
+        </div>
+        <div id="employerHandle" class="handle" style="margin-top:8px">-</div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <div class="pane">
+        <h4>Employer Timeline</h4>
+        <div id="logEmp" class="log"></div>
+      </div>
+      <div class="pane">
+        <h4>Candidate Console</h4>
+        <div id="logCand" class="log"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" crossorigin src="https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js"></script>
+  <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"></script>
+
+  <script type="module">
+    import { BrowserProvider, Contract, keccak256, toUtf8Bytes, Interface } from "https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm";
+    import { initSDK, createInstance, SepoliaConfig, generateKeypair } from "https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js";
+
+    console.log("VeilHire boot");
+
+    const CONTRACT_ADDRESS = "0xEa4d169468B18713348CAEd865E37C49Bb8ccd21";
+    const RELAYER_URL = "https://relayer.testnet.zama.org";
+    const CHAIN_ID_HEX = "0xaa36a7";
+
+    const abi = [
+      { type:"function", name:"version", inputs:[], outputs:[{type:"string"}], stateMutability:"pure" },
+      { type:"function", name:"owner", inputs:[], outputs:[{type:"address"}], stateMutability:"view" },
+      { type:"function", name:"upsertJobRulesEncrypted", inputs:[{type:"uint256"},{type:"bytes32[4]"},{type:"bytes"}], outputs:[], stateMutability:"nonpayable" },
+      { type:"function", name:"getJobRuleHandles", inputs:[{type:"uint256"}], outputs:[{type:"bytes32"},{type:"bytes32"},{type:"bytes32"},{type:"bytes32"},{type:"address"}], stateMutability:"view" },
+      { type:"function", name:"makeJobRulesPublic", inputs:[{type:"uint256"}], outputs:[], stateMutability:"nonpayable" },
+      { type:"function", name:"applyAndCheck", inputs:[{type:"uint256"},{type:"bytes32"},{type:"bytes32[4]"},{type:"bytes"}], outputs:[{type:"bytes1"}], stateMutability:"nonpayable" },
+      { type:"function", name:"getVerdictHandle", inputs:[{type:"bytes32"}], outputs:[{type:"bytes32"}], stateMutability:"view" },
+      { type:"function", name:"makeVerdictPublic", inputs:[{type:"bytes32"}], outputs:[], stateMutability:"nonpayable" },
+      { type:"event", name:"ApplicationScored", inputs:[{indexed:true,name:"jobId",type:"uint256"},{indexed:true,name:"applicationId",type:"bytes32"},{indexed:true,name:"candidate",type:"address"},{indexed:false,name:"verdictHandle",type:"bytes32"}] }
+    ];
+    const iface = new Interface(abi);
+
+    const $ = (id)=>document.getElementById(id);
+    const els = {
+      btnConnect: $("btnConnect"), net: $("net"), addr: $("addr"),
+      jobId: $("jobId"), jobOwner: $("jobOwner"), r0: $("r0"), r1: $("r1"), r2: $("r2"), r3: $("r3"),
+      btnSealRules: $("btnSealRules"), btnAuditRules: $("btnAuditRules"), btnPublicRules: $("btnPublicRules"),
+      rulesStatus: $("rulesStatus"), ruleHandles: $("ruleHandles"),
+      jobIdC: $("jobIdC"), salt: $("salt"), m0: $("m0"), m1: $("m1"), m2: $("m2"), m3: $("m3"),
+      btnEncrypt: $("btnEncrypt"), btnSubmit: $("btnSubmit"), btnReveal: $("btnReveal"),
+      candStatus: $("candStatus"), applicationId: $("applicationId"), verdictHandle: $("verdictHandle"),
+      saltEmployer: $("saltEmployer"), btnLookupVerdict: $("btnLookupVerdict"), employerHandle: $("employerHandle"),
+      logEmp: $("logEmp"), logCand: $("logCand"),
+    };
+    els.addr.textContent = CONTRACT_ADDRESS; els.net.textContent = "Network: Sepolia";
+
+    let provider, signer, user, contract, relayer;
+    let bufferedHandles=null, bufferedProof=null, currentAppId=null, storedHandle=null;
+    const TS = ()=> new Date().toISOString().replace("T"," ").replace("Z","");
+    const KB = n => (n? (n/1024).toFixed(2):0)+" KB";
+    const short = a => a? a.slice(0,6)+"…"+a.slice(-4):"-";
+    const logEmp = function(){ const s = Array.from(arguments).join(" "); const line = "["+TS()+"] "+s; console.log("[EMP]", line); els.logEmp.textContent += line+"\n"; els.logEmp.scrollTop = els.logEmp.scrollHeight; };
+    const logCand = function(){ const s = Array.from(arguments).join(" "); const line = "["+TS()+"] "+s; console.log("[CAND]", line); els.logCand.textContent += line+"\n"; els.logCand.scrollTop = els.logCand.scrollHeight; };
+    const status = (el, text, ok)=>{ el.textContent=text; el.className='status'+(ok===true?' ok': ok===false?' err':''); };
+
+    els.btnConnect.onclick = async () => {
+      try{
+        if(!window.ethereum) throw new Error('MetaMask not found');
+        const providerRaw = new BrowserProvider(window.ethereum);
+        await providerRaw.send('eth_requestAccounts', []);
+        const net = await providerRaw.getNetwork();
+        if (net.chainId !== 11155111n){ await providerRaw.send('wallet_switchEthereumChain', [{ chainId: CHAIN_ID_HEX }]); }
+        provider = providerRaw; signer = await provider.getSigner(); user = await signer.getAddress();
+        contract = new Contract(CONTRACT_ADDRESS, abi, signer);
+        els.btnConnect.textContent = short(user);
+        await initSDK();
+        relayer = await createInstance({ ...SepoliaConfig, relayerUrl: RELAYER_URL, network: window.ethereum, debug:true });
+        status(els.candStatus, 'Relayer ready', true);
+        logEmp('Connected as', user); logCand('Connected as', user);
+      }catch(e){ status(els.candStatus, e.message||String(e), false); logEmp('ERR', e.message||e); logCand('ERR', e.message||e); }
+    };
+
+    els.btnSealRules.onclick = async () => {
+      try{
+        if(!relayer||!contract) throw new Error('Connect first');
+        const jobId = BigInt(els.jobId.value||'0'); if(jobId<=0n) throw new Error('Enter jobId');
+        const vals = [els.r0,els.r1,els.r2,els.r3].map(x=>Number(x.value||0));
+        const inU16 = (x)=> Number.isInteger(x)&&x>=0&&x<=65535; if(!vals.every(inU16)) throw new Error('Rules must be uint16');
+        status(els.rulesStatus,'Encrypting...');
+        const buf = relayer.createEncryptedInput(CONTRACT_ADDRESS, user);
+        for(let i=0;i<vals.length;i++){ logEmp('add16 rule['+i+'] =', String(vals[i])); buf.add16(vals[i]); }
+        const r = await buf.encrypt();
+        const handles = r.handles; const inputProof = r.inputProof;
+        logEmp('handles', handles.join(','), 'proof', KB(inputProof?inputProof.length:0));
+        const tx = await contract.upsertJobRulesEncrypted(jobId, handles, inputProof);
+        logEmp('tx', tx.hash); await tx.wait();
+        status(els.rulesStatus,'Rules sealed', true);
+        try{ const rh = await contract.getJobRuleHandles(jobId); els.ruleHandles.textContent = 'minYears: '+rh[0]+"\n"+'maxGap: '+rh[1]+"\n"+'minSkills: '+rh[2]+"\n"+'minEdu: '+rh[3]+"\n"+'employer: '+rh[4]; els.jobOwner.value = rh[4]; }catch(err){}
+      }catch(e){ status(els.rulesStatus, e.message||String(e), false); logEmp('ERR', e.message||e); }
+    };
+
+    els.btnAuditRules.onclick = async () => {
+      try{ const jobId = BigInt(els.jobId.value||'0'); if(jobId<=0n) throw new Error('Enter jobId'); const h = await contract.getJobRuleHandles(jobId); els.ruleHandles.textContent = 'minYears: '+h[0]+"\n"+'maxGap: '+h[1]+"\n"+'minSkills: '+h[2]+"\n"+'minEdu: '+h[3]+"\n"+'employer: '+h[4]; }
+      catch(e){ logEmp('ERR', e.message||e); }
+    };
+
+    els.btnPublicRules.onclick = async () => {
+      try{ const jobId = BigInt(els.jobId.value||'0'); if(jobId<=0n) throw new Error('Enter jobId'); const tx = await contract.makeJobRulesPublic(jobId); logEmp('public rules tx', tx.hash); await tx.wait(); }
+      catch(e){ logEmp('ERR', e.message||e); }
+    };
+
+    els.btnEncrypt.onclick = async () => {
+      try{
+        if(!relayer||!contract) throw new Error('Connect first');
+        const vals = [els.m0,els.m1,els.m2,els.m3].map(x=>Number(x.value||0));
+        const inU16=(x)=>Number.isInteger(x)&&x>=0&&x<=65535; if(!vals.every(inU16)) throw new Error('Metrics must be uint16');
+        let salt = (els.salt.value||'').trim(); if(!salt){ salt = 'salt-'+(crypto.getRandomValues(new Uint32Array(1))[0]).toString(16); els.salt.value = salt; }
+        currentAppId = keccak256(toUtf8Bytes(salt)); els.applicationId.textContent = currentAppId;
+        const buf = relayer.createEncryptedInput(CONTRACT_ADDRESS, user);
+        for(let i=0;i<vals.length;i++){ logCand('add16 metric['+i+'] =', String(vals[i])); buf.add16(vals[i]); }
+        const r = await buf.encrypt(); bufferedHandles = r.handles; bufferedProof = r.inputProof;
+        status(els.candStatus, 'Sealed '+bufferedHandles.length+' values, proof '+KB(bufferedProof?bufferedProof.length:0), true);
+      }catch(e){ status(els.candStatus, e.message||String(e), false); logCand('ERR', e.message||e); }
+    };
+
+    els.btnSubmit.onclick = async () => {
+      try{
+        if(!bufferedHandles||!bufferedProof||!currentAppId) throw new Error('Seal input first');
+        const jobId = BigInt(els.jobIdC.value||'0'); if(jobId<=0n) throw new Error('Enter jobId');
+        try{ await contract.applyAndCheck.staticCall(jobId, currentAppId, bufferedHandles, bufferedProof); logCand('staticCall OK'); }catch(e){ logCand('staticCall non-fatal', e? (e.message||e): ''); }
+        const tx = await contract.applyAndCheck(jobId, currentAppId, bufferedHandles, bufferedProof);
+        logCand('tx', tx.hash); const rcpt = await tx.wait(); logCand('mined block', String(rcpt.blockNumber));
+        const topic = iface.getEvent('ApplicationScored').topicHash;
+        const lg = rcpt.logs.find(l => l.topics && l.topics[0] === topic);
+        if(!lg) throw new Error('ApplicationScored not found');
+        const parsed = iface.parseLog(lg); storedHandle = parsed.args.verdictHandle; els.verdictHandle.textContent = storedHandle;
+        status(els.candStatus,'Stored', true);
+      }catch(e){ status(els.candStatus, e.message||String(e), false); logCand('ERR', e.message||e); }
+    };
+
+    els.btnReveal.onclick = async () => {
+      try{
+        const handle = storedHandle || (await contract.getVerdictHandle(currentAppId));
+        if(!handle || /^0x0+$/.test(String(handle))) throw new Error('No handle');
+        const kp = await generateKeypair();
+        const startTs = String(Math.floor(Date.now()/1000));
+        const days = '7';
+        const eip = relayer.createEIP712(kp.publicKey, [CONTRACT_ADDRESS], startTs, days);
+        const sig = await signer.signTypedData(eip.domain, { UserDecryptRequestVerification: eip.types.UserDecryptRequestVerification }, eip.message);
+        const out = await relayer.userDecrypt([{ handle: handle, contractAddress: CONTRACT_ADDRESS }], kp.privateKey, kp.publicKey, sig.replace('0x',''), [CONTRACT_ADDRESS], user, startTs, days);
+        let v = out[handle]; if(v===undefined){ const ks = Object.keys(out); for(let i=0;i<ks.length;i++){ if(ks[i].toLowerCase()===String(handle).toLowerCase()){ v = out[ks[i]]; break; } } }
+        if(v===undefined) throw new Error('Decrypt: no output');
+        const ok = (v===true||v==='true'||v===1||v==='1'||String(v)==='0x01');
+        status(els.candStatus, ok? 'PASS' : 'FAIL', ok);
+      }catch(e){ status(els.candStatus, e.message||String(e), false); logCand('ERR', e.message||e); }
+    };
+
+    els.btnLookupVerdict.onclick = async () => {
+      try{
+        const salt = (els.saltEmployer.value||'').trim(); if(!salt) throw new Error('Enter application salt');
+        const appId = keccak256(toUtf8Bytes(salt));
+        const h = await contract.getVerdictHandle(appId);
+        els.employerHandle.textContent = h; logEmp('lookup handle', h);
+      }catch(e){ logEmp('ERR', e.message||e); }
+    };
+  </script>
+</body>
+</html>
